@@ -7432,23 +7432,33 @@ class EndToEndFailedPrRecoveryTests(unittest.TestCase):
             "===== Windows desktop build run 1 (failure) =====\n"
             "AssertionError: Windows check failed"
         )
-        synthetic_pair = [
+        windows_first = [
             ("Windows desktop build", "83000000001"),
             ("Python checks", "83000000002"),
         ]
-        replayed = "Repair this existing PR's remote Windows CI failure in the SAME current session.\n\n"
-        replayed += "\n\n\n".join(
-            f"===== {name} run {run_id} (action_required) =====\n"
-            "failed to get run log: log not found"
-            for name, run_id in synthetic_pair
-        )
-        # The generic guards refuse the class regardless of which run ids appear.
-        self.assertEqual(ci_run_conclusions(replayed), ["action_required", "action_required"])
-        self.assertTrue(approval_gate_evidence(replayed))
-        self.assertFalse(ci_evidence_has_log(replayed))
-        self.assertIn("OWNER_APPROVAL_REQUIRED", build_repair_prompt(replayed))
-        self.assertIn("OWNER_APPROVAL_REQUIRED", unusable_ci_prompt_message(replayed) or "")
+        python_first = [
+            ("Python checks", "83000000001"),
+            ("Windows desktop build", "83000000002"),
+        ]
 
+        def build_replay(pair):
+            replayed = "Repair this existing PR's remote Windows CI failure in the SAME current session.\n\n"
+            return replayed + "\n\n\n".join(
+                f"===== {name} run {run_id} (action_required) =====\n"
+                "failed to get run log: log not found"
+                for name, run_id in pair
+            )
+
+        # The generic guards refuse the class for either check order and any ids.
+        for pair in (windows_first, python_first):
+            replayed = build_replay(pair)
+            self.assertEqual(ci_run_conclusions(replayed), ["action_required", "action_required"])
+            self.assertTrue(approval_gate_evidence(replayed))
+            self.assertFalse(ci_evidence_has_log(replayed))
+            self.assertIn("OWNER_APPROVAL_REQUIRED", build_repair_prompt(replayed))
+            self.assertIn("OWNER_APPROVAL_REQUIRED", unusable_ci_prompt_message(replayed) or "")
+
+        replayed = build_replay(python_first)
         self.ci_conclusion = "failure"
         pr = {
             "headRefName": self.BRANCH,
