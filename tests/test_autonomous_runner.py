@@ -7418,6 +7418,70 @@ class EndToEndFailedPrRecoveryTests(unittest.TestCase):
         self.assertEqual(self.merge_calls, [])
         self.assertEqual(self.run_views, [])
 
+    def test_followup_ci_repair_parks_for_any_approval_gate_replay(self) -> None:
+        """The follow-up CI-repair stage must park for *any* approval-gated replay.
+
+        Every push produces a fresh ``action_required`` pair, so a run-id-pinned test
+        goes stale the moment the branch head moves and must be re-pinned by hand. This
+        covers the class directly with synthetic ids: the first recovery gets a real
+        failure log and commits, then the CI-repair prompt is replayed with approval-gated
+        chunks. The second stage must park with no extra model call, commit, ``run view``
+        or merge, without encoding any real run id.
+        """
+        real_failure = (
+            "===== Windows desktop build run 1 (failure) =====\n"
+            "AssertionError: Windows check failed"
+        )
+        synthetic_pair = [
+            ("Windows desktop build", "83000000001"),
+            ("Python checks", "83000000002"),
+        ]
+        replayed = "Repair this existing PR's remote Windows CI failure in the SAME current session.\n\n"
+        replayed += "\n\n\n".join(
+            f"===== {name} run {run_id} (action_required) =====\n"
+            "failed to get run log: log not found"
+            for name, run_id in synthetic_pair
+        )
+        # The generic guards refuse the class regardless of which run ids appear.
+        self.assertEqual(ci_run_conclusions(replayed), ["action_required", "action_required"])
+        self.assertTrue(approval_gate_evidence(replayed))
+        self.assertFalse(ci_evidence_has_log(replayed))
+        self.assertIn("OWNER_APPROVAL_REQUIRED", build_repair_prompt(replayed))
+        self.assertIn("OWNER_APPROVAL_REQUIRED", unusable_ci_prompt_message(replayed) or "")
+
+        self.ci_conclusion = "failure"
+        pr = {
+            "headRefName": self.BRANCH,
+            "url": self.PR_URL,
+            "title": "ECLIPSE autonomous milestone",
+            "isDraft": False,
+            "headRefOid": "stale-head",
+            "body": "",
+        }
+        env = {"GITHUB_TOKEN": "fake-token", "PATH": os.environ.get("PATH", "")}
+        with mock.patch.object(eclipse_autonomous, "gh", side_effect=self._fake_gh), \
+                mock.patch.object(
+                    eclipse_autonomous, "remote_ci_failure_context",
+                    side_effect=[real_failure, replayed],
+                ), \
+                mock.patch.object(
+                    eclipse_autonomous, "run_agent_with_failover", side_effect=self._fake_agent
+                ), \
+                mock.patch.object(
+                    eclipse_autonomous, "commit_and_push_worktree", side_effect=self._commit_wrapper
+                ):
+            result = eclipse_autonomous.resume_existing_pr(
+                pr, env, "ECLIPSE autonomous test", time.monotonic() + 60
+            )
+
+        self.assertEqual(result, 0)
+        self.assertEqual(len(self.agent_calls), 1)
+        self.assertIn("AssertionError: Windows check failed", str(self.agent_calls[0]["prompt"]))
+        self.assertNotIn("action_required", str(self.agent_calls[0]["prompt"]))
+        self.assertEqual(self.commits, 1)
+        self.assertEqual(self.merge_calls, [])
+        self.assertEqual(self.run_views, [])
+
     def test_non_checkpoint_failure_without_remote_logs_parks_instead_of_using_pr_body(self) -> None:
         """A normal PR body is not CI evidence; recover only from a real failure log.
 
