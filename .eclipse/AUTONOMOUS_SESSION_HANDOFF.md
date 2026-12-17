@@ -499,3 +499,10 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Verified directly: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. The id-agnostic regression test `EndToEndFailedPrRecoveryTests.test_followup_ci_repair_parks_for_any_approval_gate_replay` passes and covers both check orders. No product or test change was required; no real run id was encoded.
 - Local gates: focused generic replay test = **1 test OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**.
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
+
+### Recovered run — validation replay #50168561551/#50168561548 refused; no change needed — 2026-12-17
+
+- Concrete replay: the validation step fed back `Repair this existing PR's remote Windows CI failure in the SAME current session.` with `Windows desktop build` #50168561551 and `Python checks` #50168561548, both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check.
+- Verified directly: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. The id-agnostic regression test `EndToEndFailedPrRecoveryTests.test_followup_ci_repair_parks_for_any_approval_gate_replay` passes; no real run id was encoded and no product or test change was required.
+- Local gates: focused generic replay test = **1 test OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0).
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
