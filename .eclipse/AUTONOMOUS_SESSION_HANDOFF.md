@@ -520,3 +520,10 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Verified directly: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. The id-agnostic regression test passes; no real run id was encoded and no product or test change was required.
 - Local gates: focused generic replay test = **1 test OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0).
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
+
+### Recovered run — validation replay #50169051677/#50169051649 refused; no change needed — 2026-12-17
+
+- Concrete replay: the validation step fed back `Repair this existing PR's remote Windows CI failure in the SAME current session.` with `Python checks` #50169051677 and `Windows desktop build` #50169051649 (Python-before-Windows order), both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check.
+- Verified directly: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. The id-agnostic regression test passes; no real run id was encoded and no product or test change was required.
+- Local gates: focused generic replay test = **1 test OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0).
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
