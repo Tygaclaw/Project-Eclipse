@@ -551,3 +551,11 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Branch health: `origin/main` still `8dfe683`; no product `src/eclipse/**` change.
 - Local gates actually run (Linux, Python 3.12.16, PySide6 not installed): focused `python -m unittest tests.test_autonomous_runner` = **293 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**.
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
+
+### Recovered run — approval-gate pair #50485170696/#50485170670 refused; no change needed — 2026-12-19
+
+- Concrete replay: the recovery prompt carried `Python checks` #50485170696 and `Windows desktop build` #50485170670 (Python-before-Windows order), both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check.
+- Verified directly: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt`, `unusable_repair_evidence_message(evidence, pr_url)` and `unusable_ci_prompt_message` all return `OWNER_APPROVAL_REQUIRED`. The id-agnostic regression tests pass; per the STOP directive no run-ID test was added and no product or test change was required.
+- Branch health: `origin/main` still `8dfe683`; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0); no product `src/eclipse/**` change.
+- Local gates actually run (Linux, Python 3.12.16, PySide6 not installed): focused generic guards = **2 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; provider-pool validation OK; `scripts/eclipse_review.py --base origin/main` accepted; `git diff --check origin/main` clean.
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
