@@ -573,3 +573,10 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Verified directly on the inner replay and an outer `Sanitized validation output` wrapper: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. The id-agnostic guards pass; per the STOP directive no run-ID test and no product or test change were needed.
 - Local gates actually run (Linux, Python 3.12.16, PySide6 not installed): focused guards = **3 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0).
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
+
+### Recovered run — validation replay #50514784727/#50514784734 refused; no change needed — 2026-12-19
+
+- Concrete replay: the CI-repair prompt plus `Python checks` #50514784727 and `Windows desktop build` #50514784734 (Python-before-Windows order), both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check.
+- Verified directly on inner and wrapped evidence: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`; `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. Id-agnostic guards pass; per STOP no run-ID test and no product/test change needed.
+- Local gates: focused guards **3 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; merge-tree against `origin/main` clean (exit 0).
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. No commit, push or merge; no Windows or owner gate claimed.
