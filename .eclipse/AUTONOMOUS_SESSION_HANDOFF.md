@@ -559,3 +559,10 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Branch health: `origin/main` still `8dfe683`; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0); no product `src/eclipse/**` change.
 - Local gates actually run (Linux, Python 3.12.16, PySide6 not installed): focused generic guards = **2 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; provider-pool validation OK; `scripts/eclipse_review.py --base origin/main` accepted; `git diff --check origin/main` clean.
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
+
+### Recovered run — validation replay #50485170696/#50485170670 refused; no change needed — 2026-12-19
+
+- Concrete replay: the CI-repair prompt `Repair this existing PR's remote Windows CI failure in the SAME current session.` plus `Python checks` #50485170696 and `Windows desktop build` #50485170670, both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check.
+- Verified directly on both the inner replay and an outer `Sanitized validation output` wrapper: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`, and `build_repair_prompt` / `unusable_ci_prompt_message` return `OWNER_APPROVAL_REQUIRED`. The id-agnostic guards (`test_full_recovery_prompt_with_approval_gate_evidence_is_refused`, `..._makes_no_provider_call`, `test_followup_ci_repair_parks_for_any_approval_gate_replay`) pass; per the STOP directive no run-ID test and no product or test change were needed.
+- Local gates actually run (Linux, Python 3.12.16, PySide6 not installed): focused guards = **3 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0).
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. This pass does not commit, push or merge and claims no Windows or owner gate.
