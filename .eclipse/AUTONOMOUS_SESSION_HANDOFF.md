@@ -615,3 +615,11 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Verified directly on inner and wrapped evidence: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`; `build_repair_prompt`, `unusable_repair_evidence_message` and `unusable_ci_prompt_message` all return `OWNER_APPROVAL_REQUIRED`. Id-agnostic guards pass; per STOP no run-ID test and no product/test change needed.
 - Local gates: focused guards **3 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0).
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. No commit, push or merge; no Windows or owner gate claimed.
+
+### Recovered run — approval-gate pair #50583701468/#50583701467 refused; no change needed — 2026-12-20
+
+- Concrete replay: the recovery prompt carried `Python checks` #50583701468 and `Windows desktop build` #50583701467 (Python-before-Windows order), both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check.
+- Verified directly on inner, full-prompt and wrapped evidence: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`; `build_repair_prompt`, `unusable_repair_evidence_message` and `unusable_ci_prompt_message` all return `OWNER_APPROVAL_REQUIRED`. The id-agnostic guards pass; per STOP no run-ID test and no product/test change was needed.
+- Branch health: `origin/main` still `8dfe683`; merge base `37419e91`; `git merge-tree --write-tree --messages origin/main HEAD` clean (exit 0); no product `src/eclipse/**` change.
+- Local gates actually run (Linux, Python 3.12.16, PySide6 not installed, `QT_QPA_PLATFORM=offscreen`): focused guards **3 tests OK**; full `python -m unittest discover -s tests` = **645 tests OK, 20 skipped**.
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. No commit, push or merge; no Windows or owner gate claimed.
