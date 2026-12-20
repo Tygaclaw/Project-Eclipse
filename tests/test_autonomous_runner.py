@@ -912,6 +912,47 @@ class SafetyScanTests(unittest.TestCase):
         self.assertEqual(env["PYTHONPATH"], str(ROOT / "src"))
         self.assertTrue((Path(env["PYTHONPATH"]) / "eclipse").is_dir())
 
+    def test_run_opencode_refuses_any_wrapped_validation_replay_before_spawning_a_process(self) -> None:
+        """The outer validation wrapper must be refused for any approval-gate pair.
+
+        The wrapper is text the controller adds around replayed CI chunks, so it carries
+        no extra run-id meaning. Pinning the class with synthetic ids keeps the raw
+        model-call boundary covered without encoding a real run id that goes stale.
+        """
+        pairs = (
+            (("Python checks", "91000000001"), ("Windows desktop build", "91000000002")),
+            (("Windows desktop build", "91000000001"), ("Python checks", "91000000002")),
+        )
+        for pair in pairs:
+            spawned = []
+
+            def fake_runner(command, **kwargs):
+                spawned.append(command)
+                raise AssertionError("runner must not be called for approval-gate evidence")
+
+            replay = (
+                "Continue the SAME ECLIPSE task in this SAME OpenCode session. "
+                "Do not restart or discard successful work.\n"
+                "The independent validation step failed. Diagnose the concrete failure, fix the "
+                "underlying issue, add/update regression coverage, and rerun the relevant test "
+                "plus the full portable suite. Do not weaken tests or claim success without output.\n\n"
+                "Sanitized validation output:\n"
+                "Repair this existing PR's remote Windows CI failure in the SAME current session.\n\n"
+                + "\n\n\n".join(
+                    f"===== {name} run {run_id} (action_required) =====\n"
+                    "failed to get run log: log not found"
+                    for name, run_id in pair
+                )
+            )
+            result, session = run_opencode(
+                ROUTES[1], replay, "ses_previousGenericWrap", "gate-test",
+                runner=fake_runner, source_env={"PATH": "/usr/bin"},
+            )
+
+            self.assertEqual(spawned, [])
+            self.assertIn("OWNER_APPROVAL_REQUIRED", result.stderr)
+            self.assertEqual(session, "ses_previousGenericWrap")
+
 
 class FailoverLoopTests(unittest.TestCase):
     @staticmethod
@@ -2736,6 +2777,47 @@ class FailoverLoopTests(unittest.TestCase):
         self.assertEqual(calls[:7], [ROUTES[0].open_code_id] * 7)
         self.assertEqual(calls[7], ROUTES[1].open_code_id)
         self.assertEqual(selected_model, ROUTES[1].open_code_id)
+
+    def test_any_wrapped_validation_replay_makes_no_provider_call(self) -> None:
+        """An outer validation wrapper must not turn synthetic approval gates into a call."""
+        from scripts.eclipse_autonomous import run_agent_with_failover
+
+        pairs = (
+            (("Python checks", "91000000011"), ("Windows desktop build", "91000000012")),
+            (("Windows desktop build", "91000000011"), ("Python checks", "91000000012")),
+        )
+        for pair in pairs:
+            calls = []
+
+            def fake_call(route, prompt, session_id, run_title, **kwargs):
+                calls.append(route.open_code_id)
+                return RunResult(0, stdout='{"type":"session.updated"}'), "ses_gateGenericWrap"
+
+            prompt = (
+                "Continue the SAME ECLIPSE task in this SAME OpenCode session. "
+                "Do not restart or discard successful work.\n"
+                "The independent validation step failed. Diagnose the concrete failure, fix the "
+                "underlying issue, add/update regression coverage, and rerun the relevant test "
+                "plus the full portable suite. Do not weaken tests or claim success without output.\n\n"
+                "Sanitized validation output:\n"
+                "Repair this existing PR's remote Windows CI failure in the SAME current session.\n\n"
+                + "\n\n\n".join(
+                    f"===== {name} run {run_id} (action_required) =====\n"
+                    "failed to get run log: log not found"
+                    for name, run_id in pair
+                )
+            )
+            success, _session, _model, failure = run_agent_with_failover(
+                prompt, "gate-test", self.all_provider_secrets(),
+                call=fake_call,
+                validate=lambda: (True, "all passed"),
+                sleep=lambda _seconds: None,
+                rng=lambda: 0.0,
+            )
+
+            self.assertFalse(success)
+            self.assertEqual(calls, [])
+            self.assertIn("OWNER_APPROVAL_REQUIRED", failure)
 
 
 class ConfigurationErrorTests(unittest.TestCase):
