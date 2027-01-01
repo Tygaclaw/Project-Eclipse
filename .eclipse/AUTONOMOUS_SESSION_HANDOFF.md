@@ -921,3 +921,11 @@ Update this section after each milestone with changed files, commit/PR, selected
 - Verified directly on the exact wrapped replay: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`; `build_repair_prompt`, `unusable_repair_evidence_message` and `unusable_ci_prompt_message` all return `OWNER_APPROVAL_REQUIRED` without a model call.
 - Local gates actually run (Linux, Python 3.12, PySide6 not installed, `QT_QPA_PLATFORM=offscreen`): focused generic guards **39 tests OK**; full `python -m unittest discover -s tests` = **647 tests OK, 20 skipped**.
 - Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. Only the owner can approve the pending runs or merge the protected PR. No commit, push or merge; no Windows or owner gate claimed.
+
+### Recovered run — validation replay #53190843500/#53190843497 refused; no change needed — 2027-01-01
+
+- Concrete replay: the independent validation step fed back the CI-repair instruction wrapped as `Sanitized validation output:` with `Windows desktop build` #53190843500 and `Python checks` #53190843497 (Windows-before-Python order), both `action_required` with `failed to get run log: log not found`. Same owner-approval gate class, not a failing check and not a product-code defect.
+- The committed id-agnostic wrapper and recovery-prompt guards already pin this exact shape with synthetic ids in both check orders, so per the STOP directive no run-ID test and no product or test change were added.
+- Verified directly on the exact wrapped replay: `ci_run_conclusions` = `["action_required", "action_required"]`, `approval_gate_evidence` = `True`, `ci_evidence_has_log` = `False`; `build_repair_prompt`, `unusable_repair_evidence_message` and `unusable_ci_prompt_message` all return `OWNER_APPROVAL_REQUIRED` without a model call.
+- Local gates actually run (Linux, Python 3.12, PySide6 not installed, `QT_QPA_PLATFORM=offscreen`): focused generic guards **39 tests OK**; full `python -m unittest discover -s tests` = **647 tests OK, 20 skipped**.
+- Honest status: AUTO-03 remains `IN_PROGRESS`; remote runs are owner approval gates. Only the owner can approve the pending runs or merge the protected PR. No commit, push or merge; no Windows or owner gate claimed.
